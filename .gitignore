@@ -1,0 +1,38 @@
+# ========= 依赖与环境 =========
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+
+# ========= 缓存 =========
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ========= 日志 =========
+*.log
+manual_splitter_server*.log
+
+# ========= 上游依赖（体积庞大，约 484MB，含 JDK17，且为嵌套 git 仓库） =========
+upstream/
+
+# ========= 原始数据（本地素材，不入库） =========
+简笔画表情收集/
+
+# ========= 生成产物（运行输出，不入库） =========
+batch_outputs/
+test_outputs/
+debug/
+test_inputs/
+
+# ========= 导出产物（Web 应用运行时生成） =========
+manual_exports/
+
+# ========= 系统/临时 =========
+.DS_Store
+Thumbs.db
+*.tmp

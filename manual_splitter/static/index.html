@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>表情图像切割器</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20260815-readable-preview">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">#</span>
+      <div>
+        <h1>表情图像切割器</h1>
+        <p id="fileMeta">未选择图片</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="button secondary" for="fileInput">
+        <i data-lucide="image-plus" aria-hidden="true"></i>
+        <span>选择图片</span>
+      </label>
+      <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+      <button id="exportButton" class="button primary" type="button" disabled>
+        <i data-lucide="folder-down" aria-hidden="true"></i>
+        <span>导出文件夹</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar" aria-label="切割设置">
+      <section class="control-section mode-section">
+        <h2>切割模式</h2>
+        <div class="mode-switch" role="tablist" aria-label="切割模式">
+          <button type="button" data-mode="grid" role="tab" aria-selected="true">
+            <i data-lucide="grid-3x3" aria-hidden="true"></i><span>规则网格</span>
+          </button>
+          <button type="button" data-mode="boxes" role="tab" aria-selected="false">
+            <i data-lucide="scan" aria-hidden="true"></i><span>自由框选</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="gridControls" class="control-section">
+        <div class="section-heading">
+          <h2>规则网格</h2>
+          <button id="resetButton" class="icon-button" type="button" title="恢复等分网格" disabled>
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          </button>
+        </div>
+        <label class="field-label" for="rowsInput">行数</label>
+        <div class="stepper">
+          <button type="button" data-step="rows" data-delta="-1" aria-label="减少行数">-</button>
+          <input id="rowsInput" type="number" min="1" max="40" value="3">
+          <button type="button" data-step="rows" data-delta="1" aria-label="增加行数">+</button>
+        </div>
+        <label class="field-label" for="columnsInput">列数</label>
+        <div class="stepper">
+          <button type="button" data-step="columns" data-delta="-1" aria-label="减少列数">-</button>
+          <input id="columnsInput" type="number" min="1" max="40" value="3">
+          <button type="button" data-step="columns" data-delta="1" aria-label="增加列数">+</button>
+        </div>
+      </section>
+
+      <section id="lineControls" class="control-section">
+        <h2>当前线条</h2>
+        <div class="line-readout">
+          <span id="selectedAxis">未选择</span>
+          <strong id="selectedPosition">--</strong>
+        </div>
+        <div class="nudge-row">
+          <button id="nudgeBack" class="icon-button" type="button" title="向前微调 1 像素" disabled>
+            <i data-lucide="minus" aria-hidden="true"></i>
+          </button>
+          <button id="nudgeForward" class="icon-button" type="button" title="向后微调 1 像素" disabled>
+            <i data-lucide="plus" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <section id="boxControls" class="control-section" hidden>
+        <div class="section-heading">
+          <h2>当前选框</h2>
+          <div class="section-actions">
+            <button id="deleteBox" class="icon-button" type="button" title="删除当前选框" disabled>
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+            </button>
+            <button id="clearBoxes" class="icon-button" type="button" title="清空全部选框" disabled>
+              <i data-lucide="eraser" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+        <div class="box-readout">
+          <div><span>编号</span><strong id="boxNumber">--</strong></div>
+          <div><span>位置</span><strong id="boxPosition">--</strong></div>
+          <div><span>尺寸</span><strong id="boxSize">--</strong></div>
+        </div>
+      </section>
+
+      <section class="control-section emotion-section">
+        <div class="section-heading">
+          <h2>情绪分类</h2>
+          <label class="switch" title="导出时按情绪归档">
+            <input id="emotionEnabled" type="checkbox" checked>
+            <span aria-hidden="true"></span>
+          </label>
+        </div>
+        <button id="analyzeEmotions" class="button secondary wide-button" type="button" disabled>
+          <i data-lucide="scan-search" aria-hidden="true"></i>
+          <span>AI 识别情绪</span>
+        </button>
+        <div class="emotion-progress">
+          <span id="emotionStatus">等待切割图片</span>
+          <strong id="emotionConfirmed">0 / 0</strong>
+        </div>
+        <button id="confirmAll" class="button secondary wide-button confirm-all-button" type="button"
+                title="按当前标签一键确认全部" aria-label="按当前标签一键确认全部" disabled>
+          <i data-lucide="check-check" aria-hidden="true"></i>
+          <span>一键确认当前标签</span>
+        </button>
+      </section>
+
+      <section class="control-section output-section">
+        <h2>导出</h2>
+        <dl class="summary-list">
+          <div><dt>小图数量</dt><dd id="cropCount">9</dd></div>
+          <div><dt>原图</dt><dd>0</dd></div>
+          <div><dt>画线图</dt><dd>preview.jpg</dd></div>
+        </dl>
+        <div id="exportResult" class="export-result" hidden>
+          <div class="result-title"><i data-lucide="circle-check" aria-hidden="true"></i><span>导出完成</span></div>
+          <p id="outputPath"></p>
+          <div class="result-actions">
+            <a id="previewLink" class="text-link" target="_blank" rel="noopener">查看画线图</a>
+            <a id="zipLink" class="text-link" download>下载 ZIP</a>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="editor-area" aria-label="切割编辑区">
+      <div id="emptyState" class="empty-state">
+        <i data-lucide="image-up" aria-hidden="true"></i>
+        <strong>选择一张表情合集图</strong>
+      </div>
+      <div id="canvasViewport" class="canvas-viewport" hidden>
+        <canvas id="editorCanvas"></canvas>
+      </div>
+      <div class="statusbar">
+        <span id="statusText">等待图片</span>
+        <span id="zoomText">--</span>
+      </div>
+    </section>
+
+    <section class="crop-strip" aria-label="切割预览">
+      <div class="strip-heading">
+        <h2>切割预览</h2>
+        <div class="preview-tools">
+          <label class="preview-size-control" for="previewSize">
+            <i data-lucide="scan-eye" aria-hidden="true"></i>
+            <span>预览大小</span>
+            <input id="previewSize" type="range" min="160" max="340" step="10" value="240">
+            <strong id="previewSizeValue">240</strong>
+          </label>
+          <span id="previewCount">0 张</span>
+        </div>
+      </div>
+      <div id="cropPreview" class="crop-preview">
+        <div class="preview-empty">暂无预览</div>
+      </div>
+    </section>
+  </main>
+
+  <datalist id="emotionOptions"></datalist>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="/static/app.js?v=20260815-readable-preview"></script>
+</body>
+</html>
