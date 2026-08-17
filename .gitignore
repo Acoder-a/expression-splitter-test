@@ -36,3 +36,6 @@ manual_exports/
 .DS_Store
 Thumbs.db
 *.tmp
+
+# ========= 本地助手工作记忆（不入库） =========
+.workbuddy/
